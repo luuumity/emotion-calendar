@@ -1,5 +1,7 @@
 # OSS 备份 · 进度跟踪
 
+> **归档说明**：本项目已迁移到腾讯云 COS，当前备份配置见 [COS-SETUP.md](./COS-SETUP.md)。本文档保留阿里云 OSS 的历史进度记录，仅作参考。
+
 > 本文档只跟踪「做了没」。具体怎么做（定价、JSON、FAQ）见 [OSS-SETUP.md](./OSS-SETUP.md)。
 
 ## 设计原则

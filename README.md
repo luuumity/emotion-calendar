@@ -68,9 +68,15 @@ npm run dev
 
 ## 生产部署
 
-> 针对 `cinnamon.xin` 服务器的完整操作手册见 [DEPLOY.md](./DEPLOY.md)（含 Node 安装、systemd、Nginx、HTTPS、备份与更新流程、§15 交接清单）。
+通用步骤见 [DEPLOY.md](./DEPLOY.md)（Ubuntu 22.04 + Node 22 + systemd + Nginx + HTTPS，含备份、更新、回滚与交接清单）。腾讯云轻量服务器的防火墙、备案与 COS 内网访问差异见 [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md)。
 
-上线与商业化合规（个人备案、免费试用、小程序支付、AI 监管）见 [docs/launch-compliance.md](./docs/launch-compliance.md)。
+| 文档 | 内容 |
+| --- | --- |
+| [DEPLOY.md](./DEPLOY.md) | 通用部署手册 |
+| [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md) | 腾讯云轻量应用服务器差异 |
+| [COS-SETUP.md](./COS-SETUP.md) | 腾讯云 COS 异地备份配置 |
+| [OSS-SETUP.md](./OSS-SETUP.md) | 阿里云 OSS 备份配置（历史归档） |
+| [docs/launch-compliance.md](./docs/launch-compliance.md) | 上线与商业化合规 |
 
 服务器上只需要：**Node 22+ 或 Docker**、**已解析到服务器的域名**、**80/443 端口**。HTTPS 证书可以用 Let's Encrypt 免费签发。
 
@@ -153,6 +159,8 @@ PORT=3001 DB_PATH=/srv/emotion-calendar/data/emotion.db pm2 start server/src/ind
 ```bash
 docker compose exec app sh -c 'cp /app/server/data/emotion.db /app/server/data/backup-$(date +%F).db'
 ```
+
+异地容灾见 [COS-SETUP.md](./COS-SETUP.md)（腾讯云）或 [OSS-SETUP.md](./OSS-SETUP.md)（阿里云，历史归档）。
 
 ## 使用流程
 

@@ -1,45 +1,48 @@
-# 部署手册 · emotion.cinnamon.xin
+# 部署手册 · 通用版
 
-面向服务器 `43.103.44.162`（Ubuntu 22.04，root）的从零部署步骤。
+面向任意一台 Ubuntu 22.04 服务器的从零部署步骤。文中用 `<服务器 IP>`、`emotion.your-domain.com` 作占位，请按实际替换；示例端口为 `3001`，如被占用可改成其他端口，但要同步修改 `.env.production` 和 Nginx。
+
+腾讯云轻量应用服务器的差异（防火墙、备案、COS 内网访问）见 [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md)。
 
 应用是**单进程 Node.js 服务**：同一个进程提供 `/api` 接口和前端静态文件，数据存在一个 SQLite 文件里。Nginx 只做反向代理和 HTTPS。
 
-## 0. 与现有服务隔离（重要）
-
-这台服务器上已经运行着 `homecare.cinnamon.xin`（`/opt/homecare`、`homecare-api.service`）。本手册只新建下面这些资源，**不修改、不重启** homecare 的任何文件或服务：
-
-| 项目 | 本应用使用 | homecare 使用（不要动） |
-| --- | --- | --- |
-| 代码目录 | `/opt/emotion-calendar` | `/opt/homecare` |
-| 端口 | `127.0.0.1:3100` | 保持原样 |
-| systemd 服务 | `emotion-calendar.service` | `homecare-api.service` |
-| Nginx 配置 | `/etc/nginx/sites-available/emotion-calendar.conf` | 现有 homecare 配置 |
-| 域名 | `emotion.cinnamon.xin` | `homecare.cinnamon.xin` |
-| 数据 | `/opt/emotion-calendar/data/emotion.db` | `/opt/homecare/data/eldercare.db` |
+## 0. 部署前确认
 
 执行前先确认环境：
 
 ```bash
 node -v || true
 npm -v || true
-nginx -v
-systemctl status homecare-api --no-pager | head -5
-ss -ltnp | grep -E ':(80|443|3100)\b' || true
+nginx -v || true
 df -h /
+ss -ltnp | grep -E ':(80|443|3001)\b' || true
 ```
 
-`3100` 端口必须是空的。如果被占用，换一个端口，并同步修改第 6 步的 `PORT` 和第 8 步 Nginx 的 `proxy_pass`。
+`3001` 端口必须是空的。如果被占用，换一个端口，并同步修改第 6 步的 `PORT` 和第 8 步 Nginx 的 `proxy_pass`。
+
+本应用会新增下面这些资源；同一台服务器上已有其他应用时，只新增这些资源，**不修改、不重启**其他应用的文件或服务：
+
+| 项目 | 本应用使用 |
+| --- | --- |
+| 代码目录 | `/opt/emotion-calendar` |
+| 端口 | `127.0.0.1:3001` |
+| systemd 服务 | `emotion-calendar.service` |
+| Nginx 配置 | `/etc/nginx/sites-available/emotion-calendar.conf` |
+| 域名 | `emotion.your-domain.com` |
+| 数据 | `/opt/emotion-calendar/data/emotion.db` |
 
 ## 1. 域名解析
 
-已添加：`emotion.cinnamon.xin` → `43.103.44.162`（A 记录）。验证：
+在域名控制台添加 A 记录：`emotion.your-domain.com` → `<服务器 IP>`。验证：
 
 ```bash
-dig +short emotion.cinnamon.xin
-# 期望输出：43.103.44.162
+dig +short emotion.your-domain.com
+# 期望输出：<服务器 IP>
 ```
 
-如果服务器上没装 `dig`，用 `getent hosts emotion.cinnamon.xin` 也可以。
+如果服务器上没装 `dig`，用 `getent hosts emotion.your-domain.com` 也可以。
+
+国内服务器使用域名前通常需要完成 ICP 备案，未备案时域名可能无法访问；备案通过前可以先用服务器 IP 验证应用（把 `COOKIE_SECURE` 设为 `0`），详见 [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md)。
 
 ## 2. 安装 Node.js 22
 
@@ -99,7 +102,7 @@ mkdir -p /opt/emotion-calendar/data /opt/emotion-calendar/backups
 cat > /opt/emotion-calendar/.env.production <<'EOF'
 NODE_ENV=production
 HOST=127.0.0.1
-PORT=3100
+PORT=3001
 DB_PATH=/opt/emotion-calendar/data/emotion.db
 JWT_SECRET_FILE=/opt/emotion-calendar/data/jwt-secret.txt
 COOKIE_SECURE=1
@@ -110,7 +113,7 @@ chmod 600 /opt/emotion-calendar/.env.production
 说明：
 
 - `HOST=127.0.0.1`：只监听本机，外部只能通过 Nginx 访问，避免绕过 HTTPS。
-- `COOKIE_SECURE=1`：登录 Cookie 只走 HTTPS。**必须等第 8 步证书生效后再打开**，否则登录会失败。
+- `COOKIE_SECURE=1`：登录 Cookie 只走 HTTPS。**必须等第 8 步证书生效后再打开**，否则登录会失败。用 IP 临时验证时先设为 `0`。
 - `JWT_SECRET_FILE` 不存在时会自动生成，备份 `data/` 时会一起备份。
 
 **AI 能力（可选）**：不配置时所有 AI 接口返回占位文本，界面仍可正常使用。
@@ -139,7 +142,7 @@ systemctl restart emotion-calendar
 
 ```ini
 [Unit]
-Description=Emotion Calendar (emotion.cinnamon.xin)
+Description=Emotion Calendar
 After=network.target
 
 [Service]
@@ -162,7 +165,7 @@ WantedBy=multi-user.target
 systemctl daemon-reload
 systemctl enable --now emotion-calendar
 systemctl status emotion-calendar --no-pager
-curl -s http://127.0.0.1:3100/api/health
+curl -s http://127.0.0.1:3001/api/health
 # 期望输出：{"ok":true}
 ```
 
@@ -180,7 +183,7 @@ journalctl -u emotion-calendar -n 80 --no-pager
 server {
     listen 80;
     listen [::]:80;
-    server_name emotion.cinnamon.xin;
+    server_name emotion.your-domain.com;
 
     # gzip 默认只压 text/html，必须显式列出 JS/CSS，否则 300KB 的 JS 会原样传输
     gzip on;
@@ -189,7 +192,7 @@ server {
     gzip_vary on;
 
     location / {
-        proxy_pass http://127.0.0.1:3100;
+        proxy_pass http://127.0.0.1:3001;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -200,7 +203,7 @@ server {
 }
 ```
 
-启用（只新增这个站点的软链）：
+启用：
 
 ```bash
 ln -s /etc/nginx/sites-available/emotion-calendar.conf /etc/nginx/sites-enabled/emotion-calendar.conf
@@ -210,23 +213,23 @@ systemctl reload nginx
 
 如果服务器不是 `sites-available/sites-enabled` 结构，就把配置放到 `/etc/nginx/conf.d/emotion-calendar.conf`，再 `nginx -t && systemctl reload nginx`。
 
-此时 `http://emotion.cinnamon.xin` 应该已经能打开登录页。
+此时 `http://emotion.your-domain.com` 应该已经能打开登录页。
 
 ## 8. 申请 HTTPS 证书
 
 ```bash
 apt-get install -y certbot python3-certbot-nginx   # 已安装可跳过
-certbot --nginx -d emotion.cinnamon.xin --redirect --keep-until-expiring
+certbot --nginx -d emotion.your-domain.com --redirect --keep-until-expiring
 ```
 
-certbot 只会改动 `emotion.cinnamon.xin` 这个 server 块，不会影响 homecare。签发完成后，把 certbot 写入的两行监听改成 HTTP/2：
+certbot 只会改动这个域名的 server 块，不会影响同机其他站点。签发完成后，把 certbot 写入的两行监听改成 HTTP/2：
 
 ```nginx
 listen [::]:443 ssl http2 ipv6only=on;
 listen 443 ssl http2;
 ```
 
-改完 `nginx -t && systemctl reload nginx`，用 `curl -sI --http2 https://emotion.cinnamon.xin | head -1` 应看到 `HTTP/2 200`。
+改完 `nginx -t && systemctl reload nginx`，用 `curl -sI --http2 https://emotion.your-domain.com | head -1` 应看到 `HTTP/2 200`。
 
 > 备份 nginx 配置时不要放在 `sites-enabled/` 里（该目录是通配加载，`.bak` 文件会被一起读入并报 `duplicate listen`），放到 `/etc/nginx/conf-backups/` 之类的目录。
 
@@ -239,8 +242,8 @@ systemctl status certbot.timer --no-pager
 ## 9. 上线验证
 
 ```bash
-curl -s http://127.0.0.1:3100/api/health
-curl -I https://emotion.cinnamon.xin
+curl -s http://127.0.0.1:3001/api/health
+curl -I https://emotion.your-domain.com
 ```
 
 浏览器里按下面流程走一遍：
@@ -268,7 +271,7 @@ npm --prefix client ci
 npm --prefix client run build
 npm --prefix server prune --omit=dev
 systemctl restart emotion-calendar
-curl -s http://127.0.0.1:3100/api/health
+curl -s http://127.0.0.1:3001/api/health
 ```
 
 补充：
@@ -279,7 +282,7 @@ curl -s http://127.0.0.1:3100/api/health
 
 ### 数据库迁移
 
-表结构变更不靠手工执行 SQL，服务启动时会自动检查并执行迁移（[server/src/db.js](../server/src/db.js)）：
+表结构变更不靠手工执行 SQL，服务启动时会自动检查并执行迁移（[server/src/db.js](./server/src/db.js)）：
 
 - 版本号存在 SQLite 的 `PRAGMA user_version` 里
 - `migrations` 数组按版本递增排列，启动时只执行比当前版本高的那些，整体包在一个事务里
@@ -330,7 +333,7 @@ find "$DEST" -name "config-*.tar.gz" -mtime +14 -delete
 echo "$(date "+%F %T") backup done: $DB.db.gz"
 ```
 
-root 的 crontab（每天 03:10，已配置）：
+root 的 crontab（每天 03:10）：
 
 ```
 10 3 * * * /usr/local/bin/emotion-backup.sh >> /var/log/emotion-backup.log 2>&1
@@ -350,29 +353,18 @@ systemctl start emotion-calendar
 
 > 备份的版本号低于当前代码时不用手工处理：启动时迁移会自动把数据升级到最新版本。
 
-以上是**服务器本地备份**（保留 14 天）。异地容灾另有**每日上传阿里云 OSS**（云端永久归档，可选加密，脚本 `scripts/backup-to-oss.sh`），配置手册见 [OSS-SETUP.md](./OSS-SETUP.md)。
+以上是**服务器本地备份**（保留 14 天）。异地容灾可以把备份每日上传到对象存储，云端永久归档、可选 GPG 加密：
 
-OSS 备份的每日 cron（root，与本地备份错开，已配置）：
+- 腾讯云 COS：脚本 `scripts/backup-to-cos.sh`，配置见 [COS-SETUP.md](./COS-SETUP.md)
+- 阿里云 OSS：脚本 `scripts/backup-to-oss.sh`，配置见 [OSS-SETUP.md](./OSS-SETUP.md)（历史归档）
+
+异地备份的每日 cron 与本地备份错开（以 COS 为例，root）：
 
 ```
-40 3 * * * /opt/emotion-calendar/scripts/backup-to-oss.sh >> /var/log/emotion-oss-backup.log 2>&1
+40 3 * * * /opt/emotion-calendar/scripts/backup-to-cos.sh >> /var/log/emotion-cos-backup.log 2>&1
 ```
 
-从 OSS 恢复（文件名格式 `emotion-<日期>-<时分>-v<schema版本>.db.gz`，旧版本备份可自动升级）：
-
-```bash
-source /etc/emotion-backup/oss.env
-ossutil64 -e "$OSS_ENDPOINT" -i "$OSS_ACCESS_KEY_ID" -k "$OSS_ACCESS_KEY_SECRET" \
-  cp -f "oss://${OSS_BUCKET}/backups/emotion-2026-11-15-0340-v1.db.gz" /tmp/restore.db.gz
-gunzip -f /tmp/restore.db.gz
-sqlite3 /tmp/restore.db "PRAGMA integrity_check;"   # 应输出 ok
-systemctl stop emotion-calendar
-cp /tmp/restore.db /opt/emotion-calendar/data/emotion.db
-systemctl start emotion-calendar
-```
-
-> 若备份是加密版（`.gpg`），先解密再解压：`gpg --batch --passphrase-file /etc/emotion-backup/gpg-passphrase -o /tmp/restore.db.gz -d /tmp/restore.db.gz.gpg`。
-> **换新服务器时**：除按本手册重建外，还需把 RAM 策略里的 `acs:SourceIp` 改成新服务器 IP，否则 OSS 上传会被拒绝。
+云端恢复步骤见对应配置手册。
 
 ## 12. 每日提醒（Web Push）
 
@@ -383,7 +375,7 @@ systemctl start emotion-calendar
 ```bash
 VAPID_PUBLIC_KEY=...
 VAPID_PRIVATE_KEY=...
-VAPID_SUBJECT=mailto:admin@emotion.cinnamon.xin
+VAPID_SUBJECT=mailto:admin@your-domain.com
 ```
 
 缺失时服务照常启动，只是 `/api/push/*` 返回 503、调度器不启用。重新生成一对密钥：
@@ -397,7 +389,7 @@ node -e "const c=require('crypto');const e=c.createECDH('prime256v1');e.generate
 手工验证送达（登录后拿到 Cookie 再调用）：
 
 ```bash
-curl -s -b cookie.txt -X POST http://127.0.0.1:3100/api/push/test
+curl -s -b cookie.txt -X POST http://127.0.0.1:3001/api/push/test
 ```
 
 端点与行为：
@@ -423,11 +415,11 @@ curl -s -b cookie.txt -X POST http://127.0.0.1:3100/api/push/test
 
 | 现象 | 排查 |
 | --- | --- |
-| 访问域名返回 502 | `systemctl status emotion-calendar`、`journalctl -u emotion-calendar -n 80`、`ss -ltnp \| grep 3100`，确认端口和 `proxy_pass` 一致 |
+| 访问域名返回 502 | `systemctl status emotion-calendar`、`journalctl -u emotion-calendar -n 80`、`ss -ltnp \| grep 3001`，确认端口和 `proxy_pass` 一致 |
 | 登录成功但刷新又变成未登录 | `COOKIE_SECURE=1` 但当前是 HTTP；等证书生效，或临时改成 `0` 验证 |
 | `better-sqlite3` 报 `NODE_MODULE_VERSION` | 当前 Node 版本和安装依赖时不一致，执行 `npm --prefix server rebuild better-sqlite3` |
-| certbot 失败 | 检查解析是否生效、阿里云安全组是否放行 80/443；`curl -I http://emotion.cinnamon.xin` |
-| 端口被占用 | `ss -ltnp \| grep 3100`，改 `.env.production` 的 `PORT` 和 Nginx `proxy_pass` 后重启 |
+| certbot 失败 | 检查解析是否生效、云厂商安全组/防火墙是否放行 80/443；`curl -I http://emotion.your-domain.com` |
+| 端口被占用 | `ss -ltnp \| grep 3001`，改 `.env.production` 的 `PORT` 和 Nginx `proxy_pass` 后重启 |
 | 想看接口日志 | `journalctl -u emotion-calendar -f` |
 | 数据库锁住 | 确认只有一个服务实例在跑：`ps aux \| grep 'server/src/index.js'` |
 
@@ -456,11 +448,11 @@ systemctl start emotion-calendar
 ### 账号与权限
 
 - [ ] GitHub 仓库 `luuumity/emotion-calendar` 的读写权限（当前是公开仓库，克隆走 HTTPS 即可）
-- [ ] 服务器 `root@43.103.44.162` 的 SSH 登录方式，或替代的管理通道
-- [ ] 域名 `emotion.cinnamon.xin` 的注册商 / DNS 控制台
+- [ ] 服务器的 SSH 登录方式，或替代的管理通道
+- [ ] 域名 `emotion.your-domain.com` 的注册商 / DNS 控制台
 - [ ] 证书续期：`certbot.timer` 所在机器与证书路径
 - [ ] DeepSeek 开放平台账号与 API Key（模型调用）
-- [ ] 阿里云 OSS 的 RAM 用户、Bucket、`acs:SourceIp` 策略（异地备份）
+- [ ] 对象存储（腾讯云 COS 或阿里云 OSS）的子账号、Bucket 与 IP 白名单策略
 
 ### 服务器上的文件
 
@@ -469,26 +461,26 @@ systemctl start emotion-calendar
 - [ ] `/etc/systemd/system/emotion-calendar.service`
 - [ ] `/etc/nginx/sites-available/emotion-calendar.conf` 及其 `sites-enabled` 软链
 - [ ] `/usr/local/bin/emotion-backup.sh`（全文见 §11）
-- [ ] `/etc/emotion-backup/oss.env`、可选的 `/etc/emotion-backup/gpg-passphrase`
-- [ ] root crontab 的两条备份任务（`crontab -l`，时间见 §11）
+- [ ] `/etc/emotion-backup/cos.yaml`、`cos.env`（或 OSS 的 `oss.env`）；如启用加密还有 `gpg-passphrase`
+- [ ] root crontab 的备份任务（`crontab -l`，时间见 §11）
 
 ### 数据
 
 - [ ] `/opt/emotion-calendar/data/emotion.db`（含 `-wal`、`-shm`）
 - [ ] `/opt/emotion-calendar/backups/` 中最近的本地备份
-- [ ] OSS `oss://<bucket>/backups/` 中最近的异地备份
+- [ ] 对象存储 `backups/` 前缀下最近的异地备份
 
 ### 接手后验证
 
 ```bash
 systemctl is-enabled emotion-calendar
 systemctl status emotion-calendar --no-pager
-curl -s http://127.0.0.1:3100/api/health
-curl -sI https://emotion.cinnamon.xin | head -1
+curl -s http://127.0.0.1:3001/api/health
+curl -sI https://emotion.your-domain.com | head -1
 crontab -l
-tail -3 /var/log/emotion-backup.log /var/log/emotion-oss-backup.log
+tail -3 /var/log/emotion-backup.log /var/log/emotion-cos-backup.log
 ```
 
 浏览器里再走一遍：登录 → 月视图有数据 → 聊一聊发送“请记住：我不喜欢香菜”能出现待确认卡片 → 设置 → 长期记忆可打开。
 
-人员变更时建议轮换 `DEEPSEEK_API_KEY`、OSS AccessKey、服务器 SSH key；更换 VAPID 密钥会让所有推送订阅失效，非泄露不要换。
+人员变更时建议轮换 `DEEPSEEK_API_KEY`、对象存储 AccessKey、服务器 SSH key；更换 VAPID 密钥会让所有推送订阅失效，非泄露不要换。

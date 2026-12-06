@@ -1,6 +1,6 @@
 # TODO
 
-产品与体验待办。运维/备份待办见 [OSS-TODO.md](./OSS-TODO.md)。
+产品与体验待办。运维与备份配置见 [DEPLOY.md](./DEPLOY.md)、[COS-SETUP.md](./COS-SETUP.md)；阿里云 OSS 的历史记录见 [OSS-TODO.md](./OSS-TODO.md)。
 
 ## 当前实现状态（2026-11-22 核对）
 
