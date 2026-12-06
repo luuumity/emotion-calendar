@@ -74,6 +74,7 @@ npm run dev
 | --- | --- |
 | [DEPLOY.md](./DEPLOY.md) | 通用部署手册 |
 | [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md) | 腾讯云轻量应用服务器差异 |
+| [DEPLOY-ALI.md](./DEPLOY-ALI.md) | 阿里云香港实例记录（历史归档） |
 | [COS-SETUP.md](./COS-SETUP.md) | 腾讯云 COS 异地备份配置 |
 | [OSS-SETUP.md](./OSS-SETUP.md) | 阿里云 OSS 备份配置（历史归档） |
 | [docs/launch-compliance.md](./docs/launch-compliance.md) | 上线与商业化合规 |

@@ -1,6 +1,6 @@
 # OSS 备份配置手册 · emotion.cinnamon.xin
 
-> **归档说明**：本项目已迁移到腾讯云 COS，异地备份以 [COS-SETUP.md](./COS-SETUP.md) 为准。本文档保留阿里云 OSS 的历史配置记录，仅作参考，不再更新。
+> **归档说明**：本项目已迁移到腾讯云 COS，异地备份以 [COS-SETUP.md](./COS-SETUP.md) 为准。本文档保留阿里云 OSS 的历史配置记录，仅作参考，不再更新；阿里云服务器端的 cron 与恢复步骤见 [DEPLOY-ALI.md](./DEPLOY-ALI.md)。
 
 > **整体策略**：每个项目一个 Bucket，一个 Bucket 一个 RAM 子用户 + AK（最小权限 + 服务器 IP 白名单）。本文档是 **emotion 项目**的实例；以后加 homecare、blog 等项目时，按 [OSS-TODO.md](OSS-TODO.md) 末尾「以后加新项目」的步骤复制同样的流程即可，**不要与 emotion 共用 Bucket 或 AK**。
 

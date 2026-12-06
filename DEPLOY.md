@@ -2,7 +2,7 @@
 
 面向任意一台 Ubuntu 22.04 服务器的从零部署步骤。文中用 `<服务器 IP>`、`emotion.your-domain.com` 作占位，请按实际替换；示例端口为 `3001`，如被占用可改成其他端口，但要同步修改 `.env.production` 和 Nginx。
 
-腾讯云轻量应用服务器的差异（防火墙、备案、COS 内网访问）见 [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md)。
+腾讯云轻量应用服务器的差异（防火墙、备案、COS 内网访问）见 [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md)；阿里云香港实例的现场记录见 [DEPLOY-ALI.md](./DEPLOY-ALI.md)（历史归档）。
 
 应用是**单进程 Node.js 服务**：同一个进程提供 `/api` 接口和前端静态文件，数据存在一个 SQLite 文件里。Nginx 只做反向代理和 HTTPS。
 
