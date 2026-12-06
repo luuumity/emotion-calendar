@@ -111,3 +111,14 @@ gpg --batch --passphrase-file /etc/emotion-backup/gpg-passphrase \
 - [ ] `/etc/emotion-backup/oss.env`、可选的 `gpg-passphrase`
 - [ ] `/usr/local/bin/emotion-backup.sh` 与两条 cron（03:10 本地、03:40 OSS）
 - [ ] `homecare-api.service` 保持运行，未被 emotion 的部署步骤影响
+
+接手后验证：
+
+```bash
+systemctl is-enabled emotion-calendar
+systemctl status emotion-calendar --no-pager
+curl -s http://127.0.0.1:3100/api/health
+curl -sI https://emotion.cinnamon.xin | head -1
+crontab -l
+tail -3 /var/log/emotion-backup.log /var/log/emotion-oss-backup.log
+```
