@@ -73,6 +73,7 @@ router.get('/sessions/:id/share', (req, res) => {
  * 可选 messageIds：只分享指定消息（为后续“勾选消息分享”预留）。
  */
 router.post('/sessions/:id/share', (req, res) => {
+  if (process.env.ALLOW_PUBLIC_SHARE === '0') return res.status(403).json({ error: '分享功能已关闭' })
   const sessionId = Number(req.params.id)
   if (!Number.isInteger(sessionId) || sessionId <= 0) return res.status(400).json({ error: '无效的会话编号' })
   if (!sessionBelongsToUser(sessionId, req.user.id)) return res.status(404).json({ error: '没有找到这个会话' })

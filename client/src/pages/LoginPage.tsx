@@ -4,8 +4,10 @@ import { CapsuleMark } from '../components/Layout'
 import { errorMessage, useAuth } from '../context/AuthContext'
 
 export function LoginPage() {
-  const { login, register } = useAuth()
+  const { login, register, config } = useAuth()
   const [mode, setMode] = useState<'login' | 'register'>('login')
+  const allowRegistration = config.allowRegistration
+  const activeMode = allowRegistration ? mode : 'login'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -17,7 +19,7 @@ export function LoginPage() {
     setError('')
     setSubmitting(true)
     try {
-      if (mode === 'login') await login(username.trim(), password)
+      if (activeMode === 'login') await login(username.trim(), password)
       else await register(username.trim(), password, displayName.trim())
     } catch (err) {
       setError(errorMessage(err))
@@ -31,7 +33,10 @@ export function LoginPage() {
       <section className="auth-art">
         <div className="auth-brand">
           <CapsuleMark size={40} />
-          <span>情绪日历</span>
+          <span>
+            情绪日历
+            <small className="auth-brand-sub">个人记录与作品主页</small>
+          </span>
         </div>
 
         <div className="auth-copy">
@@ -75,31 +80,36 @@ export function LoginPage() {
 
       <section className="auth-panel">
         <div className="auth-card">
-          <div className="auth-tabs">
-            <button
-              type="button"
-              className={mode === 'login' ? 'auth-tab active' : 'auth-tab'}
-              onClick={() => {
-                setMode('login')
-                setError('')
-              }}
-            >
-              登录
-            </button>
-            <button
-              type="button"
-              className={mode === 'register' ? 'auth-tab active' : 'auth-tab'}
-              onClick={() => {
-                setMode('register')
-                setError('')
-              }}
-            >
-              注册
-            </button>
-          </div>
+          {allowRegistration && (
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={activeMode === 'login' ? 'auth-tab active' : 'auth-tab'}
+                onClick={() => {
+                  setMode('login')
+                  setError('')
+                }}
+              >
+                登录
+              </button>
+              <button
+                type="button"
+                className={activeMode === 'register' ? 'auth-tab active' : 'auth-tab'}
+                onClick={() => {
+                  setMode('register')
+                  setError('')
+                }}
+              >
+                注册
+              </button>
+            </div>
+          )}
 
           <form onSubmit={submit} className="auth-form">
-            {mode === 'register' && (
+            {!allowRegistration && (
+              <p className="auth-note">仅限本人使用，不面向公众开放注册和访问。</p>
+            )}
+            {activeMode === 'register' && (
               <p className="auth-note">
                 用户名用来登录，不能重复；昵称是对方看到、称呼你的名字。昵称可以不填，默认和用户名一样。
               </p>
@@ -118,7 +128,7 @@ export function LoginPage() {
               />
             </label>
 
-            {mode === 'register' && (
+            {activeMode === 'register' && (
               <label>
                 <span>昵称（对方怎么称呼你）</span>
                 <input
@@ -135,7 +145,7 @@ export function LoginPage() {
               <input
                 type="password"
                 value={password}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                autoComplete={activeMode === 'login' ? 'current-password' : 'new-password'}
                 placeholder="至少 6 位"
                 onChange={(event) => setPassword(event.target.value)}
                 required
@@ -145,23 +155,33 @@ export function LoginPage() {
             {error && <div className="form-error">{error}</div>}
 
             <button type="submit" className="primary-btn wide" disabled={submitting}>
-              {submitting ? '请稍等…' : mode === 'login' ? '进入情绪日历' : '创建账号'}
+              {submitting ? '请稍等…' : activeMode === 'login' ? '进入情绪日历' : '创建账号'}
             </button>
           </form>
 
-          <p className="auth-foot">
-            {mode === 'login' ? '还没有账号？' : '已经有账号了？'}
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => {
-                setMode(mode === 'login' ? 'register' : 'login')
-                setError('')
-              }}
-            >
-              {mode === 'login' ? '注册一个' : '去登录'}
-            </button>
-          </p>
+          {allowRegistration && (
+            <p className="auth-foot">
+              {activeMode === 'login' ? '还没有账号？' : '已经有账号了？'}
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  setMode(activeMode === 'login' ? 'register' : 'login')
+                  setError('')
+                }}
+              >
+                {activeMode === 'login' ? '注册一个' : '去登录'}
+              </button>
+            </p>
+          )}
+
+          {config.icpNumber && (
+            <p className="auth-icp">
+              <a href="https://beian.miit.gov.cn" target="_blank" rel="noreferrer">
+                {config.icpNumber}
+              </a>
+            </p>
+          )}
         </div>
       </section>
     </div>

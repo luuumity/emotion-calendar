@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, type PublicChatShare } from '../lib/api'
+import { useAuth } from '../context/AuthContext'
 import { Markdown } from '../components/Markdown'
 import { CapsuleMark } from '../components/Layout'
 
@@ -15,6 +16,7 @@ function formatDay(iso: string) {
 
 export function SharePage() {
   const { token = '' } = useParams()
+  const { config } = useAuth()
   const [data, setData] = useState<PublicChatShare | null>(null)
   const [error, setError] = useState('')
 
@@ -97,6 +99,11 @@ export function SharePage() {
 
       <footer className="share-foot">
         <Link to="/">也想记录情绪？打开情绪日历 →</Link>
+        {config.icpNumber && (
+          <a href="https://beian.miit.gov.cn" target="_blank" rel="noreferrer">
+            {config.icpNumber}
+          </a>
+        )}
       </footer>
     </div>
   )

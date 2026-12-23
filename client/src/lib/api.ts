@@ -63,6 +63,12 @@ export type Granted = {
 
 export type AccessInfo = { mine: Share[]; granted: Granted[] }
 
+export type AppConfig = {
+  allowRegistration: boolean
+  allowPublicShare: boolean
+  icpNumber: string
+}
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -212,6 +218,7 @@ export type UsageSummary = {
 }
 
 export const api = {
+  config: () => request<AppConfig>('/config'),
   me: () => request<{ user: User }>('/auth/me'),
   login: (username: string, password: string) =>
     request<{ user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),

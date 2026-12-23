@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, type ChatSession, type ChatMessage, type ChatProposal, type ChatShare } from '../lib/api'
+import { useAuth } from '../context/AuthContext'
 import { Markdown } from '../components/Markdown'
 
 function formatTime(iso: string) {
@@ -68,6 +69,7 @@ function extractLinks(text: string): LinkChip[] {
 }
 
 export function ChatPage() {
+  const { config } = useAuth()
   const navigate = useNavigate()
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [activeId, setActiveId] = useState<number | null>(null)
@@ -444,6 +446,7 @@ export function ChatPage() {
             {sidebarOpen ? '收起' : '会话列表'}
           </button>
           <div className="chat-toolbar-actions">
+            {config.allowPublicShare && (
             <button
               type="button"
               className="ghost-btn small chat-icon-btn"
@@ -470,6 +473,7 @@ export function ChatPage() {
                 <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
               </svg>
             </button>
+            )}
             <button
               type="button"
               className="ghost-btn small chat-new-btn"
@@ -547,7 +551,7 @@ export function ChatPage() {
             </div>
           ) : (
             <>
-              {selecting && (
+              {selecting && config.allowPublicShare && (
                 <div className="chat-select-bar">
                   <span className="chat-select-count">已选 {selectedIds.size} 条</span>
                   <div className="chat-select-actions">

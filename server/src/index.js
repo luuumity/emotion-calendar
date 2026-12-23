@@ -38,6 +38,13 @@ app.use((_req, res, next) => {
 })
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
+app.get('/api/config', (_req, res) => {
+  res.json({
+    allowRegistration: process.env.ALLOW_REGISTRATION !== '0',
+    allowPublicShare: process.env.ALLOW_PUBLIC_SHARE !== '0',
+    icpNumber: process.env.ICP_NUMBER || ''
+  })
+})
 app.use('/api/auth', authRoutes)
 app.use('/api/records', recordRoutes)
 app.use('/api/access', accessRoutes)

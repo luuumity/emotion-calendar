@@ -1,25 +1,36 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, ApiError, type User } from '../lib/api'
+import { api, ApiError, type AppConfig, type User } from '../lib/api'
 import { syncInBackground } from '../lib/push'
 
 type AuthState = {
   user: User | null
   loading: boolean
+  config: AppConfig
   login: (username: string, password: string) => Promise<void>
   register: (username: string, password: string, displayName: string) => Promise<void>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }
 
+const DEFAULT_CONFIG: AppConfig = { allowRegistration: true, allowPublicShare: true, icpNumber: '' }
 const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG)
 
   useEffect(() => {
     let alive = true
+    api
+      .config()
+      .then((res) => {
+        if (alive) setConfig(res)
+      })
+      .catch(() => {
+        // 配置读取失败时沿用默认值，避免登录页无法打开
+      })
     api
       .me()
       .then((res) => {
@@ -61,8 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refreshUser }),
-    [user, loading, login, register, logout, refreshUser]
+    () => ({ user, loading, config, login, register, logout, refreshUser }),
+    [user, loading, config, login, register, logout, refreshUser]
   )
 
   // 登录后静默续订推送：权限已授权时用户无感，iOS 凭证被吊销也能自动恢复

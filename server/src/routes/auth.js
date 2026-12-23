@@ -6,6 +6,10 @@ import { setSessionCookie, clearSessionCookie, publicUser, requireUser } from '.
 const router = Router()
 
 router.post('/register', (req, res) => {
+  if (process.env.ALLOW_REGISTRATION === '0') {
+    return res.status(403).json({ error: '当前仅限本人使用，未开放注册' })
+  }
+
   const username = String(req.body?.username || '').trim().toLowerCase()
   const password = String(req.body?.password || '')
   const displayName = String(req.body?.displayName || '').trim() || username

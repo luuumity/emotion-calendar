@@ -27,6 +27,7 @@ function rateLimited(ip) {
 
 router.get('/shares/:token', (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  if (process.env.ALLOW_PUBLIC_SHARE === '0') return res.status(404).json({ error: '分享功能已关闭' })
   const token = String(req.params.token || '')
   if (!TOKEN_RE.test(token)) return res.status(404).json({ error: '分享不存在或已失效' })
   if (rateLimited(req.ip || 'unknown')) return res.status(429).json({ error: '访问太频繁，稍后再试' })

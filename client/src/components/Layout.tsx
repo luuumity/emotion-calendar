@@ -40,7 +40,7 @@ export function CapsuleMark({ size = 30 }: { size?: number }) {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { user, logout } = useAuth()
+  const { user, logout, config } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [slideDir, setSlideDir] = useState<'from-left' | 'from-right' | null>(null)
@@ -182,6 +182,14 @@ export function Layout({ children }: { children: ReactNode }) {
         <span>每一天的感受，都值得被认真收好。</span>
         <span className="footer-dot">·</span>
         <span>理由默认只有自己可见</span>
+        {config.icpNumber && (
+          <>
+            <span className="footer-dot">·</span>
+            <a href="https://beian.miit.gov.cn" target="_blank" rel="noreferrer">
+              {config.icpNumber}
+            </a>
+          </>
+        )}
       </footer>
 
       {!hideChatFab && (
