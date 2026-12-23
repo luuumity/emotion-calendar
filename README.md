@@ -152,6 +152,9 @@ PORT=3001 DB_PATH=/srv/emotion-calendar/data/emotion.db pm2 start server/src/ind
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | 接口地址 |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | 空 | Web Push 密钥；不设置时每日提醒不可用 |
 | `VAPID_SUBJECT` | `mailto:admin@emotion.cinnamon.xin` | Web Push 联系地址 |
+| `ALLOW_REGISTRATION` | `1` | 设为 `0` 关闭公开注册，已有账号仍可登录 |
+| `ALLOW_PUBLIC_SHARE` | `1` | 设为 `0` 关闭公开分享链接 |
+| `ICP_NUMBER` | 空 | 页脚展示的 ICP 备案号；留空不显示 |
 
 ### 数据备份
 

@@ -45,7 +45,8 @@ sudo -i          # 需要 root 时
   1. `.env.production` 里把 `COOKIE_SECURE` 改成 `0`；
   2. 浏览器访问 `http://<公网 IP>`；
   3. 备案通过、解析恢复并签发证书后，改回 `COOKIE_SECURE=1` 并重启服务。
-- 备案通过后按 [DEPLOY.md §1](./DEPLOY.md) 恢复 A 记录，再走 §8 申请证书。
+- 备案通过后按 [DEPLOY.md §1](./DEPLOY.md) 恢复 A 记录（建议同时解析根域名和 `emotion` 子域名），再走 §8 申请证书。
+- 公安联网备案前确认公开注册与公开分享已关闭，并把 ICP 备案号写入 `.env.production` 的 `ICP_NUMBER`（见 [DEPLOY.md §5](./DEPLOY.md)）。
 
 ## 4. 内网访问 COS 的 IP 陷阱（重点）
 

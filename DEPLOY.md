@@ -136,6 +136,26 @@ systemctl restart emotion-calendar
 
 `.env.production` 和 `data/` 都已在 `.gitignore` 里，不会进仓库。
 
+**备案与访问开关（可选）**：用于个人非经营性网站备案期间或上线后控制公开入口。
+
+```bash
+cat >> /opt/emotion-calendar/.env.production <<'EOF'
+# 0 = 关闭公开注册（默认开启）；已有账号仍可登录
+ALLOW_REGISTRATION=0
+# 0 = 关闭公开分享链接（默认开启）
+ALLOW_PUBLIC_SHARE=0
+# 页脚展示的 ICP 备案号，留空不显示
+ICP_NUMBER=粤ICP备XXXXXXXX号
+EOF
+systemctl restart emotion-calendar
+```
+
+说明：
+
+- 关闭后 `/api/auth/register` 返回 403，登录页隐藏注册入口并提示“仅限本人使用，不面向公众开放注册和访问”。
+- 关闭公开分享后，`/api/public/shares/*` 返回 404，聊天页隐藏分享入口。
+- 配置通过 `GET /api/config` 下发给前端，修改后重启服务即可生效，不需要重新构建前端。
+
 ## 6. 配置 systemd
 
 创建 `/etc/systemd/system/emotion-calendar.service`：
