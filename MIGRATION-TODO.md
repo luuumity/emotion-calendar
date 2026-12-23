@@ -2,7 +2,7 @@
 
 > **临时文档**：用于腾讯云迁移与上线收尾，完成后删除，或把仍有价值的内容并入 [DEPLOY-TENCENT.md](./DEPLOY-TENCENT.md) / [DEPLOY-ALI.md](./DEPLOY-ALI.md)。
 
-当前状态：腾讯云已作为唯一数据源（应用、systemd、Nginx、本地备份、COS 备份均跑通）；阿里云香港已停写并完成最终同步；ICP 备案已通过，等待公安联网备案；`emotion.cinnamon.xin` 尚未恢复解析，腾讯侧暂用 IP `42.194.247.104` 访问；公开注册与公开分享已关闭。
+当前状态：腾讯云已作为唯一数据源（应用、systemd、Nginx、本地备份、COS 备份均跑通）；阿里云香港已停写并完成最终同步；ICP 备案已通过；`cinnamon.xin`、`www.cinnamon.xin`、`emotion.cinnamon.xin` 均已解析到腾讯云并启用 HTTPS；公开注册与公开分享已关闭；下一步提交公安联网备案。
 
 ---
 
@@ -28,12 +28,12 @@
 
 ## 1.1 公安联网备案（下一步）
 
-- [ ] 把 ICP 备案号写入服务器 `.env.production` 的 `ICP_NUMBER`，确认页脚展示并链接到工信部备案系统
-- [ ] 确认公开注册已关闭：`ALLOW_REGISTRATION=0`
-- [ ] 确认公开分享已关闭：`ALLOW_PUBLIC_SHARE=0`
-- [ ] 在阿里云 DNS 添加 A 记录：`@`、`emotion` → `42.194.247.104`
-- [ ] 解析生效后申请 HTTPS 证书，并设置 `COOKIE_SECURE=1`
-- [ ] 用域名验证网站可正常访问，首页底部有 ICP 备案号
+- [x] 把 ICP 备案号写入服务器 `.env.production` 的 `ICP_NUMBER`（粤ICP备2026207385号-1），确认页脚展示并链接到工信部备案系统
+- [x] 确认公开注册已关闭：`ALLOW_REGISTRATION=0`
+- [x] 确认公开分享已关闭：`ALLOW_PUBLIC_SHARE=0`
+- [x] 在阿里云 DNS 添加 A 记录：`@`、`www`、`emotion` → `42.194.247.104`
+- [x] 解析生效后申请 HTTPS 证书（三个域名同一张证书），并设置 `COOKIE_SECURE=1`
+- [x] 用域名验证网站可正常访问，首页底部有 ICP 备案号
 - [ ] 打开 [全国互联网安全管理服务平台](https://www.beian.gov.cn)，注册并选择属地（按主体住所地 / 常住地，广东需按当地网安要求准备居住证等材料）
 - [ ] 填写主体信息、网站信息（网站名称与 ICP 一致：个人记录与作品主页；域名 `cinnamon.xin`；IP `42.194.247.104`；接入商腾讯云）
 - [ ] 上传身份证、域名证书、ICP 备案号截图、网站首页截图、安全责任书等材料
@@ -50,15 +50,15 @@
 
 ## 2. 域名与 HTTPS
 
-- [ ] DNS 添加 A 记录：`cinnamon.xin`、`emotion.cinnamon.xin` → `42.194.247.104`（`www` 可选）
-- [ ] 验证解析：`dig +short cinnamon.xin`、`dig +short emotion.cinnamon.xin`
-- [ ] 安装 certbot：`apt-get install -y certbot python3-certbot-nginx`
-- [ ] 申请证书：`certbot --nginx -d cinnamon.xin -d emotion.cinnamon.xin --redirect --keep-until-expiring`
-- [ ] 把 certbot 写入的监听改为 HTTP/2，`nginx -t && systemctl reload nginx`
-- [ ] 验证：`curl -sI --http2 https://emotion.cinnamon.xin | head -1` 应为 `HTTP/2 200`
-- [ ] `.env.production` 改 `COOKIE_SECURE=1`，`systemctl restart emotion-calendar`
-- [ ] 浏览器验证 HTTPS 下登录、刷新后会话保持
-- [ ] 确认 `certbot.timer` 正常：`systemctl status certbot.timer --no-pager`
+- [x] DNS 添加 A 记录：`cinnamon.xin`、`www.cinnamon.xin`、`emotion.cinnamon.xin` → `42.194.247.104`
+- [x] 验证解析：三个域名均返回 `42.194.247.104`
+- [x] 安装 certbot：`apt-get install -y certbot python3-certbot-nginx`
+- [x] 申请证书：`certbot --nginx -d cinnamon.xin -d www.cinnamon.xin -d emotion.cinnamon.xin --redirect --keep-until-expiring`
+- [x] 把 certbot 写入的监听改为 HTTP/2，`nginx -t && systemctl reload nginx`
+- [x] 验证：三个域名 HTTPS 均返回 `HTTP/2 200`，HTTP 301 跳 HTTPS
+- [x] `.env.production` 改 `COOKIE_SECURE=1`，`systemctl restart emotion-calendar`
+- [x] 浏览器验证 HTTPS 下登录、刷新后会话保持
+- [x] 确认 `certbot.timer` 正常：`systemctl status certbot.timer --no-pager`
 
 注意：
 
@@ -103,8 +103,8 @@
 - [x] 香港做最后一次备份并下载：`emotion-2026-12-07-1723-v18.db.gz`（SHA256 校验一致）
 - [x] 腾讯停服务，替换 `data/emotion.db`（含最终快照），启动
 - [x] 腾讯本机验证：`curl -s http://127.0.0.1:3100/api/health`、表数据量核对
-- [ ] DNS A 记录切到腾讯公网 IP（待公安备案阶段恢复解析）
-- [ ] 域名验证：`curl -I https://emotion.cinnamon.xin`、登录、记录、授权、聊一聊
+- [x] DNS A 记录切到腾讯公网 IP（三个域名均已完成）
+- [ ] 域名验证：登录、记录、授权、聊一聊（需浏览器回归）
 - [x] 确认腾讯的本地备份 cron（03:10）与 COS 备份 cron（03:40）已启用
 - [x] 补做一次本地备份与 COS 备份（2026-12-07 17:24）
 - [x] 香港服务保持停止但**不要立即释放**，留作回滚窗口
