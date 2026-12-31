@@ -9,9 +9,13 @@ import { errorMessage } from '../context/AuthContext'
 
 function MonthChart({ mine, theirs, daysInMonth }: { mine: DayAverage[]; theirs: DayAverage[]; daysInMonth: number }) {
   const width = 300
-  const height = 118
-  const x = (day: string) => 10 + ((dayOfMonth(day) - 1) / Math.max(1, daysInMonth - 1)) * (width - 20)
-  const y = (score: number) => 105 - (score / 100) * 92
+  const height = 124
+  const left = 26
+  const right = 10
+  const top = 10
+  const bottom = 16
+  const x = (day: string) => left + ((dayOfMonth(day) - 1) / Math.max(1, daysInMonth - 1)) * (width - left - right)
+  const y = (score: number) => top + ((100 - score) / 100) * (height - top - bottom)
 
   const line = (records: DayAverage[]) =>
     records
@@ -22,8 +26,13 @@ function MonthChart({ mine, theirs, daysInMonth }: { mine: DayAverage[]; theirs:
 
   return (
     <svg className="trend-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="本月情绪曲线">
-      {[25, 50, 75].map((tick) => (
-        <line key={tick} x1="10" x2={width - 10} y1={y(tick)} y2={y(tick)} className="chart-grid" />
+      {[0, 25, 50, 75, 100].map((tick) => (
+        <g key={tick}>
+          <line x1={left} x2={width - right} y1={y(tick)} y2={y(tick)} className="chart-grid" />
+          <text x={left - 5} y={y(tick)} dy="0.32em" textAnchor="end" className="chart-tick-label">
+            {tick}
+          </text>
+        </g>
       ))}
       {mine.length > 1 && <polyline points={line(mine)} className="chart-line mine" />}
       {theirs.length > 1 && <polyline points={line(theirs)} className="chart-line theirs" />}
