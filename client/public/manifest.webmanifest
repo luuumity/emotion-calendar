@@ -1,7 +1,7 @@
 {
   "name": "情绪日历 · Emotion Capsule",
   "short_name": "情绪日历",
-  "description": "诚实地记下每一天的颜色，读懂彼此的心情",
+  "description": "诚实地记下每一天的颜色，读懂自己的心情",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
